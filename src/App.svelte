@@ -36,7 +36,7 @@
   <main class="home">
     <h1 class="display">Folio</h1>
     <p class="serif lead">The Folio app on your Mac isn’t running.</p>
-    <p class="muted">Open Terminal and run <code>cd ~/Developer/photobook && npm start</code>, then reload this page.<br />Your photos and books stay on your computer; this page only draws the editor.</p>
+    <p class="muted">Open Terminal and run <code>cd ~/Developer/photobook && npm start</code>, then reload this page.<br />{#if BASE}If Chrome asks to let this site <b>access devices on your local network</b>, click Allow — that’s how it reaches your Mac. Or just use <a href="http://localhost:4848">localhost:4848</a>.<br />{/if}Your photos and books stay on your computer; this page only draws the editor.</p>
     <button class="btn" onclick={load}><i class="ph ph-arrow-clockwise"></i> Try again</button>
   </main>
 {:else if bookId}
