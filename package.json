@@ -1,0 +1,22 @@
+{
+  "name": "folio-photobook",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server/index.js --dev",
+    "build": "vite build",
+    "start": "vite build && node server/index.js",
+    "test": "node --test shared/geometry.test.js"
+  },
+  "dependencies": {
+    "@phosphor-icons/web": "^2.1.2",
+    "pdf-lib": "^1.17.1",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "playwright": "^1.64.0",
+    "svelte": "^5.57.2",
+    "vite": "^8.3.4"
+  }
+}
