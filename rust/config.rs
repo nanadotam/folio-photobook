@@ -11,14 +11,16 @@ pub static CACHE: LazyLock<PathBuf> = LazyLock::new(|| {
     c
 });
 
-/// GOOGLE_API_KEY from the environment, or from .env.local beside the project or in ~/PhotoBooks.
-pub static DRIVE_KEY: LazyLock<Option<String>> = LazyLock::new(|| {
-    if let Ok(k) = std::env::var("GOOGLE_API_KEY") { return Some(k); }
+/// A key from the environment, or from .env.local beside the project or in ~/PhotoBooks.
+pub fn secret(name: &str) -> Option<String> {
+    if let Ok(k) = std::env::var(name) { return Some(k).filter(|k| !k.is_empty()); }
     [PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".env.local"), BOOKS.join(".env.local")].iter().find_map(|f| {
         std::fs::read_to_string(f).ok()?.lines()
-            .find_map(|l| l.trim().strip_prefix("GOOGLE_API_KEY=").map(|v| v.trim_matches(['"', '\'', ' ']).to_string()))
+            .find_map(|l| l.trim().strip_prefix(name)?.strip_prefix('=').map(|v| v.trim_matches(['"', '\'', ' ']).to_string()))
     }).filter(|k| !k.is_empty())
-});
+}
+pub static DRIVE_KEY: LazyLock<Option<String>> = LazyLock::new(|| secret("GOOGLE_API_KEY"));
+pub fn port() -> u16 { std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(4848) }
 
 /// Google Drive for desktop, if it is running: exports can be saved there without uploading anything ourselves.
 pub fn drive_mount() -> Option<PathBuf> {

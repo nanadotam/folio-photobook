@@ -1,6 +1,6 @@
 //! Folio: a photo book maker that runs on this Mac. One binary: it serves the editor, reads photos from folders and
 //! shared Google Drive folders, lays books out, and writes print PDFs. It only listens on localhost.
-mod auto; mod config; mod drive; mod faces; mod geometry; mod jobs; mod pdf; mod photos;
+mod auto; mod config; mod drive; mod faces; mod geometry; mod google_photos; mod jobs; mod pdf; mod photos;
 
 use anyhow::{bail, Context, Result};
 use axum::{body::Body, extract::{DefaultBodyLimit, Path as P, Query, Request}, http::{header, HeaderMap, HeaderValue, Method, StatusCode, Uri},
@@ -226,6 +226,21 @@ async fn drive_offline(Json(q): Json<Value>) -> Out {
     }))
 }
 
+/* ── Google Photos ── */
+
+async fn gp_start() -> Out {
+    let (url, ticket) = google_photos::begin()?;
+    let job = jobs::spawn("google-photos", "Google Photos".into(), move |job| google_photos::collect(ticket, job));
+    ok(json!({ "url": url, "job": job["id"] }))
+}
+async fn gp_callback(Query(q): Q) -> Response {
+    match google_photos::callback(q.get("state").map_or("", |s| s), q.get("code").map(|s| s.as_str())).await {
+        Ok(url) => axum::response::Redirect::to(&url).into_response(),
+        // Plain text, so nothing from the address can be run as a page.
+        Err(e) => (StatusCode::BAD_REQUEST, format!("{e:#}\n\nYou can close this tab and go back to Folio.")).into_response(),
+    }
+}
+
 async fn job_stream() -> Sse<impl Stream<Item = Result<Event, Infallible>>> {
     // Subscribe before reading what's there, so nothing falls between the two.
     let rx = jobs::BUS.subscribe();
@@ -255,13 +270,15 @@ async fn ui(uri: Uri) -> Response {
 /// This server can read photos and books, so only its own pages and the hosted editor may talk to it. The Host check
 /// stops another site pointing its own name at 127.0.0.1.
 const HOSTED: &str = "https://folio-photobook.vercel.app";
+/// Google sends the browser here after signing in, so it has to accept a visit from outside. The one-time state protects it.
+const GP_BACK: &str = "/api/google-photos/callback";
 async fn guard(req: Request, next: Next) -> Response {
     let local = |h: &str| { let h = h.rsplit_once(':').filter(|(_, p)| p.chars().all(|c| c.is_ascii_digit())).map_or(h, |x| x.0); h == "localhost" || h == "127.0.0.1" };
     let host = req.headers().get(header::HOST).and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
     let origin = req.headers().get(header::ORIGIN).and_then(|v| v.to_str().ok()).map(str::to_string);
     let cross = req.headers().get("sec-fetch-site").is_some_and(|v| v == "cross-site");
     let fine = match &origin { Some(o) => o == HOSTED || o.strip_prefix("http://").is_some_and(local), None => !cross || req.headers().get("sec-fetch-mode").is_some_and(|m| m == "navigate" || m == "no-cors") && req.headers().get(header::REFERER).and_then(|v| v.to_str().ok()).is_some_and(|r| r.starts_with(HOSTED)) };
-    let page = !req.uri().path().starts_with("/api/");
+    let page = !req.uri().path().starts_with("/api/") || (req.uri().path() == GP_BACK && req.method() == Method::GET);
     if !local(&host) || !(fine || page) { return Fail(StatusCode::FORBIDDEN, "not allowed".into()).into_response(); }
     let mut r = if req.method() == Method::OPTIONS { StatusCode::NO_CONTENT.into_response() } else { next.run(req).await };
     if let Some(o) = origin.filter(|_| fine).and_then(|o| HeaderValue::from_str(&o).ok()) {
@@ -279,7 +296,7 @@ async fn guard(req: Request, next: Next) -> Response {
 async fn main() -> Result<()> {
     let _ = &*CACHE;
     let app = Router::new()
-        .route("/api/health", get(|| async { Json(json!({ "ok": true, "engine": "rust", "booksDir": &*BOOKS, "driveKey": DRIVE_KEY.is_some(), "driveMount": drive_mount() })) }))
+        .route("/api/health", get(|| async { Json(json!({ "ok": true, "engine": "rust", "booksDir": &*BOOKS, "driveKey": DRIVE_KEY.is_some(), "googlePhotos": google_photos::configured(), "driveMount": drive_mount() })) }))
         .route("/api/books", get(list_books).post(create_book))
         .route("/api/books/{id}", get(get_book).put(put_book).delete(delete_book))
         .route("/api/books/{id}/import", post(import))
@@ -295,12 +312,14 @@ async fn main() -> Result<()> {
         .route("/api/prefetch", post(prefetch))
         .route("/api/drive/list", get(drive_list))
         .route("/api/drive/offline", post(drive_offline))
+        .route("/api/google-photos/start", post(gp_start))
+        .route(GP_BACK, get(gp_callback))
         .route("/api/jobs/stream", get(job_stream))
         .route("/fonts/{file}", get(font))
         .fallback(ui)
         .layer(DefaultBodyLimit::disable())
         .layer(middleware::from_fn(guard));
-    let port: u16 = std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(4848);
+    let port = port();
     let url = format!("http://localhost:{port}");
     let open = || if std::env::args().any(|a| a == "--open") { let _ = std::process::Command::new("/usr/bin/open").arg(&url).spawn(); };
     let l = match tokio::net::TcpListener::bind(("127.0.0.1", port)).await {

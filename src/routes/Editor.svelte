@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { api, thumbUrl, aspectOf, waitJob, jobs, BASE } from '../lib/api.svelte.js';
+  import { api, thumbUrl, aspectOf, waitJob, jobs, BASE, pickGooglePhotos } from '../lib/api.svelte.js';
   import { LAYOUTS, layoutById, slotCount, pageFrames, pageStyle, newPage, setLayout, emptySlot, resizeBook, sizeLabel,
            effectiveDpi, clampFocus, uid, turnedAspect, newText, FONTS, EXTRA_PAGES } from '../../shared/geometry.js';
   import PageView from '../components/PageView.svelte';
@@ -99,6 +99,14 @@
       const r = await api(`/api/drive/list?folder=${encodeURIComponent(driveUrl)}`);
       dialog = null; driveUrl = '';
       await addSource({ type: 'drive', folderId: r.folderId, name: r.name });
+    } catch (e) { err = e.message; }
+  }
+  async function addGoogle() {
+    err = '';
+    try {
+      const { type, path, name, failed } = await pickGooglePhotos();
+      await addSource({ type, path, name });
+      if (failed) err = `${failed} of the photos didn’t copy. Choose them again to add them.`;
     } catch (e) { err = e.message; }
   }
   function removeSource(s) { change(() => (book.sources = book.sources.filter((x) => x.id !== s.id))); active = 'all'; }
@@ -304,6 +312,7 @@
   <aside class="lib">
     <div class="row"><span class="kicker grow">Photos</span>
       <button class="icon" title="Add a folder on this Mac" onclick={addLocal}><i class="ph ph-folder-plus"></i></button>
+      {#if health?.googlePhotos}<button class="icon" title="Choose from Google Photos" onclick={addGoogle}><i class="ph ph-google-photos-logo"></i></button>{/if}
       <button class="icon" title="Add a Google Drive folder" onclick={() => { dialog = 'drive'; err = ''; }}><i class="ph ph-google-drive-logo"></i></button>
     </div>
     <div class="sources">

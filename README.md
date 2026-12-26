@@ -6,11 +6,14 @@ A photo book maker that runs on your own Mac. Point it at a folder, pick a look,
 ./folio      # builds itself when needed, starts, and opens http://localhost:4848
 ```
 
-Needs Rust and Node (Node only to build the editor). Google Drive folders need `GOOGLE_API_KEY` in `.env.local`.
+Needs macOS, Rust and Node (Node only to build the editor). Photos on your Mac work straight away. For Google, copy `.env.example` to `.env.local` and fill in what you want:
+
+- **Drive folders**: `GOOGLE_API_KEY`, from a Google Cloud project with the Drive API on.
+- **Google Photos**: `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`, from a *Web application* OAuth client in a project with the Google Photos Picker API on. Add `http://localhost:4848/api/google-photos/callback` as an authorised redirect URI. You choose photos in Google's window and Folio copies only those, into `~/Pictures/Folio`. The sign-in isn't saved.
 
 ## Making a book
 
-1. **New book**: choose a look, a size, and a folder on this Mac or a Drive folder shared as "Anyone with the link".
+1. **New book**: choose a look, a size, and a folder on this Mac, photos from Google Photos, or a Drive folder shared as "Anyone with the link".
 2. **Build**: near-identical shots are dropped (the sharpest stays), photos go in date order, and each page gets the layout that crops them least. Faces are found on this Mac and kept in frame. Pages always come to a multiple of four, which stapled books need.
 3. **Edit**: drag photos between frames, scroll to zoom, turn them, change layouts, add words. **Looks** restyles or reshuffles the whole book; Undo brings the old one back.
 4. **Export PDF**: Print (300 DPI originals) or Preview (small, to share).
@@ -27,7 +30,7 @@ Layout advice and what to ask the print shop: [docs/GUIDE.md](docs/GUIDE.md).
 
 ## How it fits together
 
-- `rust/` is the server, one binary with the editor inside: `photos` (reading, previews), `drive`, `faces` (Apple Vision), `auto` (the book builder), `pdf`, `jobs`.
+- `rust/` is the server, one binary with the editor inside: `photos` (reading, previews), `drive`, `google_photos`, `faces` (Apple Vision), `auto` (the book builder), `pdf`, `jobs`.
 - `src/` is the Svelte editor. `shared/layouts.json` and `shared/looks.json` are read by both sides: add a layout or a look there and it appears everywhere.
 - `shared/geometry.js` and `rust/geometry.rs` do the same maths. `npm test` checks they agree.
 - Books live in `~/PhotoBooks/<book>/` (`book.json`, `imported/`, `exports/`). Deleted books go to `~/PhotoBooks/.trash`. `~/PhotoBooks/.cache` can be deleted any time.

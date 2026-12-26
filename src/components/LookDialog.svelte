@@ -1,7 +1,7 @@
 <script>
   // Pick a look, point at photos, get a laid-out book. Used for a new book and to restyle one that exists.
   import { onMount } from 'svelte';
-  import { api, waitJob } from '../lib/api.svelte.js';
+  import { api, waitJob, pickGooglePhotos } from '../lib/api.svelte.js';
   import { LOOKS, PAGE_SIZES, makeSize, lookPreview, toMM } from '../../shared/geometry.js';
   import PageView from './PageView.svelte';
 
@@ -45,6 +45,17 @@
     link = '';
     return { type: 'drive', folderId: r.folderId, name: r.name, photos: r.photos };
   });
+
+  let google = $state(false);
+  async function addGoogle() {
+    err = ''; google = true;
+    try {
+      const { type, path, name, photos, failed } = await pickGooglePhotos();
+      sources.push({ type, path, name, photos });
+      if (failed) err = `${failed} of the photos didn’t copy. Choose them again to add them.`;
+    } catch (e) { err = e.message; }
+    google = false;
+  }
 
   async function finish(built) {
     if (fresh) await oncreate({ name, size, bleed, built, sources: sources.map(({ photos, ...s }) => ({ id: Math.random().toString(36).slice(2, 10), ...s })) });
@@ -100,6 +111,7 @@
           {#if fresh}
             {#each sources as s, i}<div class="row small src"><i class="ph {s.type === 'drive' ? 'ph-google-drive-logo' : 'ph-folder'}"></i><span class="grow">{s.name}</span><span class="muted">{s.photos.length}</span><button class="icon" title="Remove" onclick={() => sources.splice(i, 1)}><i class="ph ph-x"></i></button></div>{/each}
             <button class="btn sm ghost" onclick={addFolder} disabled={adding}><i class="ph ph-folder-plus"></i> Folder on this Mac</button>
+            {#if health?.googlePhotos}<button class="btn sm ghost" onclick={addGoogle}><i class="ph ph-google-photos-logo"></i> {google ? 'Waiting for Google Photos… (click to start over)' : 'Google Photos'}</button>{/if}
             {#if health?.driveKey}<form class="row" onsubmit={(e) => { e.preventDefault(); if (link) addDrive(); }}><input type="text" bind:value={link} placeholder="Or paste a Google Drive folder link" /><button class="btn sm ghost" disabled={!link || adding}>Add</button></form>{/if}
           {:else}
             <div class="seg"><button class:on={which === 'used'} disabled={!used.length} onclick={() => (which = 'used')}>In the book now · {used.length}</button><button class:on={which === 'all'} onclick={() => (which = 'all')}>Everything in the library · {all.length}</button></div>

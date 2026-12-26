@@ -50,3 +50,16 @@ export function aspectOf(p) {
     img.src = thumbUrl(p);
   });
 }
+
+/** Sign in to Google, choose photos in its window, and get them back as a folder on this Mac. */
+export async function pickGooglePhotos() {
+  // Opened straight away: browsers block windows that open after a wait.
+  const win = window.open('', '_blank');
+  try {
+    const { url, job } = await api('/api/google-photos/start', { method: 'POST' });
+    if (!win) throw new Error('Your browser blocked the Google window. Allow pop-ups for this page and try again.');
+    win.opener = null;
+    win.location = url;
+    return await waitJob(job);
+  } catch (e) { if (win && !win.closed) win.close(); throw e; }
+}
