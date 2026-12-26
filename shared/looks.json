@@ -1,0 +1,874 @@
+{
+ "fonts": [
+  {
+   "name": "Mansalva",
+   "file": "Mansalva.ttf"
+  },
+  {
+   "name": "Covered By Your Grace",
+   "file": "CoveredByYourGrace.ttf"
+  },
+  {
+   "name": "Permanent Marker",
+   "file": "PermanentMarker.ttf"
+  },
+  {
+   "name": "Instrument Serif",
+   "file": "InstrumentSerif.ttf"
+  },
+  {
+   "name": "Anton",
+   "file": "Anton.ttf"
+  },
+  {
+   "name": "Share Tech Mono",
+   "file": "ShareTechMono.ttf"
+  },
+  {
+   "name": "Andika",
+   "file": "Andika.ttf"
+  },
+  {
+   "name": "Inter",
+   "file": "Inter.ttf"
+  },
+  {
+   "name": "Inter Bold",
+   "file": "InterBold.ttf"
+  }
+ ],
+ "looks": [
+  {
+   "id": "outside",
+   "name": "Proof I Went Outside",
+   "blurb": "Your 2025 book: handwritten cover, thin white borders, uneven grids, the odd page left mostly blank.",
+   "margin": 7,
+   "gap": 3.5,
+   "background": "#ffffff",
+   "density": 3.2,
+   "title": "PROOF  i  WENT\n\"OUTSiDE\"\niN\n{year}",
+   "sub": "(OVERSHARED  BUT  CUTE)\n(STUFF  i'D  SHOW  MY  KiDS)\n(PHOTO  DUMP  BUT  MAKE  iT  HARDCOVER)\n(THiS  COULD'VE  BEEN  AN  iG  POST)",
+   "layouts": {
+    "three-rows": 1,
+    "grid-2x2": 0.8,
+    "two-top-hero": 1,
+    "full-bleed": 1.1,
+    "strip-4": 0.5,
+    "strip-top-4": 1,
+    "strip-top-3": 1,
+    "offset-grid": 1.2,
+    "two-rows-bleed": 0.7,
+    "stairs-3": 0.7,
+    "two-top-hero-bleed": 0.8,
+    "six-uneven": 0.8,
+    "stagger-4": 1.2,
+    "stagger-3": 1,
+    "mosaic-tall": 1.2,
+    "nine-uneven": 0.7,
+    "checker-2": 0.7
+   },
+   "cover": {
+    "layout": "blank",
+    "background": "#f8dc7a",
+    "blocks": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 0.56,
+      "color": "#1f3a44"
+     }
+    ],
+    "texts": [
+     {
+      "text": "{title}",
+      "x": 0.5,
+      "y": 0.285,
+      "size": 0.06,
+      "font": "Mansalva",
+      "color": "#f8dc7a",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.3
+     },
+     {
+      "text": "{sub}",
+      "x": 0.5,
+      "y": 0.735,
+      "size": 0.0275,
+      "font": "Mansalva",
+      "color": "#14110a",
+      "align": "center",
+      "rot": 0,
+      "lh": 2
+     }
+    ]
+   },
+   "back": {
+    "layout": "blank",
+    "background": "#1f3a44",
+    "texts": [
+     {
+      "text": "(THE  END)",
+      "x": 0.5,
+      "y": 0.5,
+      "size": 0.03,
+      "font": "Mansalva",
+      "color": "#f8dc7a",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.2
+     }
+    ]
+   },
+   "divider": {
+    "layout": "blank",
+    "background": "#7a1f2b",
+    "texts": [
+     {
+      "text": "{section}",
+      "x": 0.5,
+      "y": 0.5,
+      "size": 0.085,
+      "font": "Andika",
+      "color": "#ffffff",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "quiet",
+   "name": "White Space",
+   "blurb": "One or two photos a page, wide margins, a serif title. Slow and calm.",
+   "margin": 20,
+   "gap": 6,
+   "background": "#ffffff",
+   "density": 1.5,
+   "title": "{year}",
+   "sub": "A year in photographs",
+   "layouts": {
+    "gallery": 1,
+    "centred-square": 0.8,
+    "centred-45": 1.2,
+    "centred-32": 1,
+    "single-high": 1,
+    "two-rows": 0.9,
+    "two-squares": 0.5,
+    "full-bleed": 0.7,
+    "stairs-3": 0.6,
+    "checker-2": 0.7,
+    "strip-3": 0.6
+   },
+   "cover": {
+    "layout": "cover-photo",
+    "background": "#ffffff",
+    "texts": [
+     {
+      "text": "{title}",
+      "x": 0.5,
+      "y": 0.835,
+      "size": 0.062,
+      "font": "Instrument Serif",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.05
+     },
+     {
+      "text": "{sub}",
+      "x": 0.5,
+      "y": 0.905,
+      "size": 0.021,
+      "font": "Instrument Serif",
+      "color": "#5c625c",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.2
+     }
+    ]
+   },
+   "back": {
+    "layout": "blank",
+    "background": "#ffffff"
+   },
+   "divider": {
+    "layout": "blank",
+    "background": "#ffffff",
+    "texts": [
+     {
+      "text": "{section}",
+      "x": 0.5,
+      "y": 0.45,
+      "size": 0.055,
+      "font": "Instrument Serif",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "film",
+   "name": "Contact Sheet",
+   "blurb": "Black pages, tight grids and orange date stamps, like a roll from the lab.",
+   "margin": 9,
+   "gap": 2,
+   "background": "#0c0c0c",
+   "density": 4.6,
+   "title": "{year}",
+   "sub": "ROLL 01",
+   "layouts": {
+    "grid-2x2": 1,
+    "grid-2x3": 1.2,
+    "grid-3x3": 0.9,
+    "three-rows": 1,
+    "strip-top-4": 1,
+    "strip-top-3": 1,
+    "hero-top-2": 1,
+    "two-rows": 0.8,
+    "single": 0.8,
+    "film-strip": 0.8,
+    "six-uneven": 0.8,
+    "nine-uneven": 0.8,
+    "stagger-4": 0.8
+   },
+   "cover": {
+    "layout": "cover-grid",
+    "background": "#0c0c0c",
+    "texts": [
+     {
+      "text": "{title}",
+      "x": 0.06,
+      "y": 0.8,
+      "size": 0.12,
+      "font": "Share Tech Mono",
+      "color": "#ff8a2a",
+      "align": "left",
+      "rot": 0,
+      "lh": 1
+     },
+     {
+      "text": "{sub}",
+      "x": 0.06,
+      "y": 0.905,
+      "size": 0.024,
+      "font": "Share Tech Mono",
+      "color": "#f4f1ea",
+      "align": "left",
+      "rot": 0,
+      "lh": 1.2
+     }
+    ]
+   },
+   "back": {
+    "layout": "blank",
+    "background": "#0c0c0c",
+    "texts": [
+     {
+      "text": "END OF ROLL",
+      "x": 0.5,
+      "y": 0.5,
+      "size": 0.022,
+      "font": "Share Tech Mono",
+      "color": "#ff8a2a",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.2
+     }
+    ]
+   },
+   "divider": {
+    "layout": "blank",
+    "background": "#0c0c0c",
+    "texts": [
+     {
+      "text": "{section}",
+      "x": 0.06,
+      "y": 0.9,
+      "size": 0.06,
+      "font": "Share Tech Mono",
+      "color": "#ff8a2a",
+      "align": "left",
+      "rot": 0,
+      "lh": 1.2
+     }
+    ]
+   },
+   "stamp": {
+    "text": "{dd} {mm} '{yy}",
+    "x": 0.955,
+    "y": 0.984,
+    "size": 0.0125,
+    "font": "Share Tech Mono",
+    "color": "#ff8a2a",
+    "align": "right",
+    "rot": 0,
+    "lh": 1.2
+   }
+  },
+  {
+   "id": "issue",
+   "name": "The Issue",
+   "blurb": "A magazine: photos to the edge, a masthead cover and big condensed headlines.",
+   "margin": 10,
+   "gap": 0,
+   "background": "#ffffff",
+   "density": 1.9,
+   "title": "{year}",
+   "sub": "THE PHOTO ISSUE",
+   "layouts": {
+    "full-bleed": 1.5,
+    "two-rows-bleed": 1,
+    "two-cols-bleed": 0.7,
+    "two-top-hero-bleed": 1.1,
+    "hero-left-2-bleed": 0.8,
+    "grid-2x2-bleed": 0.8,
+    "top-bleed": 0.7,
+    "bottom-bleed": 0.6,
+    "single": 0.6
+   },
+   "cover": {
+    "layout": "full-bleed",
+    "background": "#111111",
+    "texts": [
+     {
+      "text": "{title}",
+      "x": 0.5,
+      "y": 0.125,
+      "size": 0.23,
+      "font": "Anton",
+      "color": "#ffe14d",
+      "align": "center",
+      "rot": 0,
+      "lh": 1
+     },
+     {
+      "text": "{sub}",
+      "x": 0.5,
+      "y": 0.95,
+      "size": 0.028,
+      "font": "Anton",
+      "color": "#ffffff",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.2
+     }
+    ]
+   },
+   "back": {
+    "layout": "full-bleed",
+    "background": "#111111"
+   },
+   "divider": {
+    "layout": "blank",
+    "background": "#ffe14d",
+    "texts": [
+     {
+      "text": "{section}",
+      "x": 0.06,
+      "y": 0.86,
+      "size": 0.15,
+      "font": "Anton",
+      "color": "#111111",
+      "align": "left",
+      "rot": 0,
+      "lh": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "scrap",
+   "name": "Scrapbook",
+   "blurb": "Cream paper, instant-print borders and a date in marker under single photos.",
+   "margin": 15,
+   "gap": 7,
+   "background": "#efe5d2",
+   "mat": {
+    "color": "#fffdf8",
+    "side": 3,
+    "bottom": 11
+   },
+   "density": 2.6,
+   "title": "{year},\nmostly",
+   "sub": "kept by hand",
+   "layouts": {
+    "single": 0.9,
+    "centred-45": 1.1,
+    "centred-square": 0.8,
+    "two-rows": 1,
+    "grid-2x2": 1.3,
+    "stagger-4": 1,
+    "stagger-3": 1,
+    "hero-top-2": 1,
+    "two-top-hero": 1,
+    "grid-2x3": 0.8,
+    "three-rows": 0.7
+   },
+   "cover": {
+    "layout": "cover-photo",
+    "background": "#c8553d",
+    "texts": [
+     {
+      "text": "{title}",
+      "x": 0.5,
+      "y": 0.855,
+      "size": 0.05,
+      "font": "Covered By Your Grace",
+      "color": "#fff6e4",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.05
+     },
+     {
+      "text": "{sub}",
+      "x": 0.5,
+      "y": 0.945,
+      "size": 0.024,
+      "font": "Covered By Your Grace",
+      "color": "#fff6e4",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.2
+     }
+    ]
+   },
+   "back": {
+    "layout": "blank",
+    "background": "#c8553d"
+   },
+   "divider": {
+    "layout": "blank",
+    "background": "#3f5c58",
+    "texts": [
+     {
+      "text": "{section}",
+      "x": 0.5,
+      "y": 0.5,
+      "size": 0.09,
+      "font": "Covered By Your Grace",
+      "color": "#efe5d2",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.2
+     }
+    ]
+   },
+   "stamp": {
+    "text": "{d} {month}",
+    "x": 0.5,
+    "y": 0.965,
+    "size": 0.022,
+    "font": "Covered By Your Grace",
+    "color": "#5a4a3a",
+    "align": "center",
+    "rot": 0,
+    "lh": 1.2
+   }
+  }
+ ],
+ "extras": [
+  {
+   "id": "wall",
+   "name": "Word wall",
+   "page": {
+    "layout": "blank",
+    "background": "#7a1f2b",
+    "texts": [
+     {
+      "text": "{name} is:",
+      "x": 0.5,
+      "y": 0.45,
+      "size": 0.085,
+      "font": "Andika",
+      "color": "#ffffff",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.2
+     },
+     {
+      "text": "love",
+      "x": 0.86,
+      "y": 0.06,
+      "size": 0.036,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -2,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "my boy",
+      "x": 0.47,
+      "y": 0.07,
+      "size": 0.03,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -3,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "aura",
+      "x": 0.68,
+      "y": 0.085,
+      "size": 0.024,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 4,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "assiduous",
+      "x": 0.2,
+      "y": 0.1,
+      "size": 0.022,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -12,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "compassionate",
+      "x": 0.22,
+      "y": 0.165,
+      "size": 0.022,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 5,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "compassionate 2x",
+      "x": 0.42,
+      "y": 0.185,
+      "size": 0.024,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -9,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "himalayan salt stone",
+      "x": 0.78,
+      "y": 0.18,
+      "size": 0.02,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -5,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "brave",
+      "x": 0.13,
+      "y": 0.215,
+      "size": 0.022,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 3,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "resourceful",
+      "x": 0.43,
+      "y": 0.25,
+      "size": 0.024,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -1,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "ambitious",
+      "x": 0.18,
+      "y": 0.29,
+      "size": 0.022,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 2,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "an anchor",
+      "x": 0.61,
+      "y": 0.305,
+      "size": 0.022,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -3,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "helpful 2x",
+      "x": 0.86,
+      "y": 0.3,
+      "size": 0.022,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 2,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "hopeful",
+      "x": 0.36,
+      "y": 0.33,
+      "size": 0.022,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -6,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "relentless",
+      "x": 0.18,
+      "y": 0.575,
+      "size": 0.025,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 3,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "charismatic",
+      "x": 0.47,
+      "y": 0.57,
+      "size": 0.023,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -4,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "visionary",
+      "x": 0.76,
+      "y": 0.565,
+      "size": 0.022,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 3,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "reliable",
+      "x": 0.16,
+      "y": 0.655,
+      "size": 0.03,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 14,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "generous",
+      "x": 0.41,
+      "y": 0.64,
+      "size": 0.024,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -6,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "hardworking",
+      "x": 0.66,
+      "y": 0.655,
+      "size": 0.024,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 9,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "diligent",
+      "x": 0.88,
+      "y": 0.61,
+      "size": 0.024,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -5,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "driven",
+      "x": 0.85,
+      "y": 0.71,
+      "size": 0.028,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 7,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "helpful",
+      "x": 0.2,
+      "y": 0.755,
+      "size": 0.024,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -3,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "dependable",
+      "x": 0.46,
+      "y": 0.745,
+      "size": 0.026,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 2,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "selfless",
+      "x": 0.82,
+      "y": 0.8,
+      "size": 0.032,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -6,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "resilient",
+      "x": 0.17,
+      "y": 0.86,
+      "size": 0.022,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 4,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "creative",
+      "x": 0.44,
+      "y": 0.84,
+      "size": 0.028,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 14,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "diligent 2x",
+      "x": 0.4,
+      "y": 0.925,
+      "size": 0.022,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -4,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     },
+     {
+      "text": "caring",
+      "x": 0.8,
+      "y": 0.915,
+      "size": 0.034,
+      "font": "Andika",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": -3,
+      "lh": 1.15,
+      "bg": "#f3f1ec"
+     }
+    ]
+   }
+  },
+  {
+   "id": "words",
+   "name": "Just words",
+   "page": {
+    "layout": "blank",
+    "texts": [
+     {
+      "text": "Write something here",
+      "x": 0.5,
+      "y": 0.5,
+      "size": 0.04,
+      "font": "Instrument Serif",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "photo-title",
+   "name": "Photo and a line",
+   "page": {
+    "layout": "cover-photo",
+    "texts": [
+     {
+      "text": "A line about this one",
+      "x": 0.5,
+      "y": 0.87,
+      "size": 0.026,
+      "font": "Instrument Serif",
+      "color": "#1b1e1c",
+      "align": "center",
+      "rot": 0,
+      "lh": 1.2
+     }
+    ]
+   }
+  }
+ ]
+}

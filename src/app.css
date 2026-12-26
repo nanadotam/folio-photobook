@@ -1,3 +1,13 @@
+/* Fonts for words on pages. The same files are drawn into the PDF. */
+@font-face { font-family: 'Mansalva'; src: url('/fonts/Mansalva.ttf'); }
+@font-face { font-family: 'Covered By Your Grace'; src: url('/fonts/CoveredByYourGrace.ttf'); }
+@font-face { font-family: 'Permanent Marker'; src: url('/fonts/PermanentMarker.ttf'); }
+@font-face { font-family: 'Instrument Serif'; src: url('/fonts/InstrumentSerif.ttf'); }
+@font-face { font-family: 'Anton'; src: url('/fonts/Anton.ttf'); }
+@font-face { font-family: 'Share Tech Mono'; src: url('/fonts/ShareTechMono.ttf'); }
+@font-face { font-family: 'Andika'; src: url('/fonts/Andika.ttf'); }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter.ttf'); }
+@font-face { font-family: 'Inter Bold'; src: url('/fonts/InterBold.ttf'); }
 @font-face { font-family: 'Druk Wide'; src: url('/fonts/DrukWideBold.ttf'); font-weight: 700; }
 @font-face { font-family: 'Exposure'; src: url('/fonts/205TF-Exposure-%5B0%5D.ttf'); }
 @font-face { font-family: 'Oracle'; src: url('/fonts/ABCOracle-Book.ttf'); font-weight: 400; }
@@ -26,9 +36,11 @@ button, input, select { font: inherit; color: inherit; }
 .seg button.on { background: var(--ink); color: var(--paper); }
 .field { display: grid; gap: 4px; } .field > span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 input[type=text], input[type=number], select { height: 32px; border: 1px solid var(--rule); background: #fff; padding: 0 8px; border-radius: 2px; width: 100%; }
+textarea { font: inherit; border: 1px solid var(--rule); background: #fff; padding: 8px; border-radius: 2px; width: 100%; resize: vertical; }
 input[type=range] { width: 100%; accent-color: var(--teal); }
 .bar { height: 4px; background: var(--rule); overflow: hidden; } .bar > i { display: block; height: 100%; background: var(--teal); transition: width .2s; }
 .modal-bg { position: fixed; inset: 0; background: #1b1e1c66; display: grid; place-items: center; z-index: 50; }
 .modal { background: var(--paper); width: min(520px, 92vw); padding: 28px; display: grid; gap: 16px; box-shadow: 0 30px 80px #0005; max-height: 90vh; overflow: auto; }
 .row { display: flex; gap: 8px; align-items: center; } .grow { flex: 1; }
 .muted { color: var(--muted); } .small { font-size: 12px; }
+.ph { display: inline-block; }

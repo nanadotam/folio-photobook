@@ -1,23 +1,39 @@
-# Folio: photo book maker
+# Folio
 
-Lays photos into page templates and exports a print PDF you can still edit in Illustrator. No cloud storage.
+A photo book maker that runs on your own Mac. Point it at a folder, pick a look, and it lays the whole book out. Change anything, then export a PDF a print shop can use. Nothing is uploaded.
 
 ```
-npm install
-npm start          # builds, then serves http://localhost:4848
-npm run dev        # hot reload
+./folio      # builds itself when needed, starts, and opens http://localhost:4848
 ```
 
-- **Books** live in `~/PhotoBooks/<book>/`: `book.json` holds the layout and where every photo comes from
-  (a path on this Mac or a Google Drive file id), `imported/` holds photos dropped into the app, `exports/` holds PDFs.
-  Deleted books go to `~/PhotoBooks/.trash`.
-- **Photos** come from folders on this Mac (native picker), shared Google Drive folders ("Anyone with the link",
-  API key `GOOGLE_API_KEY` in `.env.local`, same as FrameTV), or files dropped onto the window.
-  Only small previews load while you design (cached in `~/PhotoBooks/.cache`, so they work offline).
-  Full originals download only at export time, or ahead of time with the cloud button on a Drive folder.
-- **Export**: trim size + bleed (default 3 mm) with TrimBox/BleedBox set. Photos are either cropped to their frames
-  (lighter) or kept whole inside clipping masks (re-croppable in Illustrator). Print = 300 DPI, Preview = small file to share.
-  "Save to Google Drive" writes into the Drive for desktop folder `My Drive/Photo Books/`.
-- **Hosted copy** (Vercel) is the same editor; it talks to the server on this Mac at `localhost:4848`, so `npm start` must be running.
-- Layouts, sizes and crop maths are in `shared/geometry.js`, shared by the editor and the exporter. `npm test` runs its tests;
-  `node scripts/ui-test.mjs <url> <bookId>` is a headless smoke test.
+Needs Rust and Node (Node only to build the editor). Google Drive folders need `GOOGLE_API_KEY` in `.env.local`.
+
+## Making a book
+
+1. **New book**: choose a look, a size, and a folder on this Mac or a Drive folder shared as "Anyone with the link".
+2. **Build**: near-identical shots are dropped (the sharpest stays), photos go in date order, and each page gets the layout that crops them least. Faces are found on this Mac and kept in frame. Pages always come to a multiple of four, which stapled books need.
+3. **Edit**: drag photos between frames, scroll to zoom, turn them, change layouts, add words. **Looks** restyles or reshuffles the whole book; Undo brings the old one back.
+4. **Export PDF**: Print (300 DPI originals) or Preview (small, to share).
+
+| Look | |
+|---|---|
+| Proof I Went Outside | The 2025 book, rebuilt from photos of its pages |
+| White Space | One or two photos a page, serif title |
+| Contact Sheet | Black pages, tight grids, orange date stamps |
+| The Issue | Magazine: photos to the edge, big headlines |
+| Scrapbook | Cream paper, instant-print borders, handwriting |
+
+Layout advice and what to ask the print shop: [docs/GUIDE.md](docs/GUIDE.md).
+
+## How it fits together
+
+- `rust/` is the server, one binary with the editor inside: `photos` (reading, previews), `drive`, `faces` (Apple Vision), `auto` (the book builder), `pdf`, `jobs`.
+- `src/` is the Svelte editor. `shared/layouts.json` and `shared/looks.json` are read by both sides: add a layout or a look there and it appears everywhere.
+- `shared/geometry.js` and `rust/geometry.rs` do the same maths. `npm test` checks they agree.
+- Books live in `~/PhotoBooks/<book>/` (`book.json`, `imported/`, `exports/`). Deleted books go to `~/PhotoBooks/.trash`. `~/PhotoBooks/.cache` can be deleted any time.
+- In the PDF, photos keep their own colour profile, words are outlines, and TrimBox and BleedBox are set.
+- The server only answers this Mac and the hosted editor at folio-photobook.vercel.app.
+
+`npm run dev` gives the editor hot reload (keep `./folio` running too). `node scripts/ui-test.mjs http://localhost:4848 <photo folder>` walks through the app in a browser. The Node version of the server is tagged `node-v1`.
+
+Fonts in `fonts/` are open licence (SIL OFL or Apache 2.0), from Google Fonts and Inter.

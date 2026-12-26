@@ -1,5 +1,13 @@
 // Shared by the editor (browser) and the PDF exporter (server), so what you see is what prints.
+// rust/geometry.rs is a port of the maths below; `npm test` + `cargo test` check that both agree.
 // Everything here works in millimetres, origin top-left of the TRIM box (the finished page edge).
+
+import layoutData from './layouts.json' with { type: 'json' };
+import lookData from './looks.json' with { type: 'json' };
+
+export const LOOKS = lookData.looks;
+export const FONTS = lookData.fonts;
+export const EXTRA_PAGES = lookData.extras;
 
 export const MM_PER = { mm: 1, cm: 10, in: 25.4 };
 export const toMM = (v, unit) => v * MM_PER[unit];
@@ -44,56 +52,10 @@ export function makeSize(presetId, orient = 'portrait', unit = 'mm') {
      margin    – book margin + gap (classic bordered)
      gallery   – generous white space around the arrangement
      polaroid  – margin with a deep bottom edge
-   A leaf can carry `aspect` (w/h) to stay that shape, centred in its cell. */
+   A leaf can carry `aspect` (w/h) to stay that shape, centred in its cell; `empty` leaves are white space.
+   `gapK` lets a borderless layout keep a share of the book's gap. The list lives in layouts.json. */
 
-const L = (aspect) => (aspect ? { aspect } : {});
-const row = (...parts) => ({ split: 'h', parts: parts.map(norm) });
-const col = (...parts) => ({ split: 'v', parts: parts.map(norm) });
-const w = (f, node = L()) => ({ f, node });
-function norm(p) { return p && p.node ? p : { f: 1, node: p || L() }; }
-const grid = (cols, rows) => col(...Array.from({ length: rows }, () => row(...Array.from({ length: cols }, () => L()))));
-
-export const LAYOUTS = [
-  // one photo
-  { id: 'full-bleed', name: 'Full bleed', kind: 'bleed', tree: L() },
-  { id: 'single', name: 'Bordered', kind: 'margin', tree: L() },
-  { id: 'gallery', name: 'Gallery', kind: 'gallery', tree: L() },
-  { id: 'centred-square', name: 'Centred square', kind: 'gallery', tree: L(1) },
-  { id: 'centred-45', name: 'Centred 4:5', kind: 'gallery', tree: L(4 / 5) },
-  { id: 'centred-32', name: 'Centred 3:2', kind: 'gallery', tree: L(3 / 2) },
-  { id: 'polaroid', name: 'Polaroid', kind: 'polaroid', tree: L() },
-  { id: 'top-bleed', name: 'Top two-thirds', kind: 'bleed', tree: col(w(2), w(1, { empty: true })) },
-  { id: 'half-left', name: 'Half page', kind: 'bleed', tree: row(w(1), w(1, { empty: true })) },
-  // two
-  { id: 'two-cols-bleed', name: 'Side by side, borderless', kind: 'bleed', tree: row(L(), L()) },
-  { id: 'two-cols', name: 'Side by side', kind: 'margin', tree: row(L(), L()) },
-  { id: 'two-rows-bleed', name: 'Stacked, borderless', kind: 'bleed', tree: col(L(), L()) },
-  { id: 'two-rows', name: 'Stacked', kind: 'margin', tree: col(L(), L()) },
-  { id: 'hero-side', name: 'Large and small', kind: 'margin', tree: row(w(2), w(1)) },
-  { id: 'two-squares', name: 'Two squares', kind: 'gallery', tree: row(L(1), L(1)) },
-  // three
-  { id: 'hero-left-2', name: 'Feature + two', kind: 'margin', tree: row(w(2), w(1, col(L(), L()))) },
-  { id: 'hero-left-2-bleed', name: 'Feature + two, borderless', kind: 'bleed', tree: row(w(2), w(1, col(L(), L()))) },
-  { id: 'hero-top-2', name: 'Wide top + two', kind: 'margin', tree: col(w(3, L()), w(2, row(L(), L()))) },
-  { id: 'three-cols', name: 'Three columns', kind: 'margin', tree: row(L(), L(), L()) },
-  { id: 'three-rows', name: 'Three rows', kind: 'margin', tree: col(L(), L(), L()) },
-  { id: 'triptych', name: 'Triptych', kind: 'gallery', tree: row(L(3 / 4), L(3 / 4), L(3 / 4)) },
-  // four
-  { id: 'grid-2x2-bleed', name: 'Grid, borderless', kind: 'bleed', tree: grid(2, 2) },
-  { id: 'grid-2x2', name: 'Grid', kind: 'margin', tree: grid(2, 2) },
-  { id: 'hero-top-3', name: 'Feature + strip', kind: 'margin', tree: col(w(2, L()), w(1, row(L(), L(), L()))) },
-  { id: 'hero-left-3', name: 'Feature + column', kind: 'margin', tree: row(w(2, L()), w(1, col(L(), L(), L()))) },
-  { id: 'film-strip', name: 'Film strip', kind: 'gallery', tree: col(L(3 / 2), L(3 / 2), L(3 / 2), L(3 / 2)) },
-  // five +
-  { id: 'mosaic-5', name: 'Mosaic', kind: 'margin', tree: row(w(1, L()), w(1, col(row(L(), L()), row(L(), L())))) },
-  { id: 'grid-3x2', name: 'Six, 3 across', kind: 'margin', tree: grid(3, 2) },
-  { id: 'grid-2x3', name: 'Six, 2 across', kind: 'margin', tree: grid(2, 3) },
-  { id: 'grid-2x3-bleed', name: 'Six, borderless', kind: 'bleed', tree: grid(2, 3) },
-  { id: 'grid-3x3', name: 'Nine', kind: 'margin', tree: grid(3, 3) },
-  { id: 'contact-3x4', name: 'Contact sheet', kind: 'gallery', tree: grid(3, 4) },
-  { id: 'grid-4x4', name: 'Sixteen', kind: 'margin', tree: grid(4, 4) },
-  { id: 'blank', name: 'Blank page', kind: 'margin', tree: { empty: true } },
-];
+export const LAYOUTS = layoutData;
 
 export const layoutById = (id) => LAYOUTS.find((l) => l.id === id) || LAYOUTS[0];
 
@@ -108,7 +70,7 @@ export function pageStyle(book, page) {
   const d = book.defaults;
   const short = Math.min(book.size.w, book.size.h);
   const base = {
-    bleed: { margin: 0, gap: 0 },
+    bleed: { margin: 0, gap: d.gap * (layout.gapK || 0) },
     margin: { margin: d.margin, gap: d.gap },
     gallery: { margin: Math.max(d.margin * 1.8, short * 0.14), gap: d.gap * 1.5 },
     polaroid: { margin: d.margin * 1.4, gap: d.gap },
@@ -117,13 +79,15 @@ export function pageStyle(book, page) {
     margin: page.margin ?? base.margin,
     gap: page.gap ?? base.gap,
     background: page.background ?? d.background,
+    mat: layout.kind === 'bleed' ? null : page.mat ?? d.mat ?? null,
     bottomExtra: layout.kind === 'polaroid' ? (page.margin ?? base.margin) * 2.6 : 0,
   };
 }
 
 /**
  * Frames for a page, in mm, trim-relative. Frames touching a page edge are pushed out by `bleed`
- * so photos print right to the edge after trimming. Returns [{ x, y, w, h, edge }].
+ * so photos print right to the edge after trimming. With a mat (a paper border, as on a polaroid) the
+ * photo sits inside `mat`, the paper's rectangle. Returns [{ x, y, w, h, edge, mat? }].
  */
 export function pageFrames(book, page) {
   const { w: W, h: H } = book.size;
@@ -158,6 +122,10 @@ export function pageFrames(book, page) {
 
   const eps = 0.01;
   return out.map((r) => {
+    if (st.mat) {
+      const { side, bottom } = st.mat;
+      return { x: r.x + side, y: r.y + side, w: Math.max(1, r.w - 2 * side), h: Math.max(1, r.h - side - bottom), edge: {}, mat: r };
+    }
     const edge = { l: r.x <= eps, t: r.y <= eps, r: r.x + r.w >= W - eps, b: r.y + r.h >= H - eps };
     const x = edge.l ? r.x - bleed : r.x;
     const y = edge.t ? r.y - bleed : r.y;
@@ -166,9 +134,12 @@ export function pageFrames(book, page) {
 }
 
 /* ───────────────────────── Photo placement inside a frame ─────────────────────────
-   slot = { photo, fit: 'fill'|'fit', zoom, x, y }
+   slot = { photo, fit: 'fill'|'fit', zoom, x, y, turn }
+   turn: quarter turns clockwise; pass turnedAspect() as the aspect, (x, y) are on the turned photo.
    fill: photo covers the frame; zoom ≥ 1 enlarges; (x, y) is the photo point (0–1) held at the frame centre.
    fit:  whole photo visible, centred; zoom ≤ 1 shrinks it inside the frame. */
+
+export const turnedAspect = (aspect, slot) => ((slot?.turn || 0) % 2 ? 1 / aspect : aspect);
 
 export function clampFocus(frame, aspect, slot) {
   const d = drawSize(frame, aspect, slot);
@@ -212,6 +183,20 @@ export function effectiveDpi(frame, aspect, slot, pxW) {
   return Math.round((v.crop.w * pxW) / (v.page.w / 25.4));
 }
 
+/* ───────────────────────── Words and colour blocks ─────────────────────────
+   Positions are fractions of the page, so they survive a change of book size.
+   text  = { id, text, x, y, size, font, color, align, rot, lh, bg }
+     (x, y) is the anchor: left/centre/right end of the block by `align`, vertical middle. size = em / page height.
+   block = { x, y, w, h, color }; edges on the page edge run into the bleed. */
+export const newText = (patch = {}) => ({ id: uid(), text: 'Your words', x: 0.5, y: 0.5, size: 0.04, font: 'Inter', color: '#1b1e1c', align: 'center', rot: 0, lh: 1.2, ...patch });
+
+export function blockRect(book, b) {
+  const { w: W, h: H } = book.size, bl = book.bleed || 0, e = 1e-6;
+  const x0 = b.x <= e ? -bl : b.x * W, y0 = b.y <= e ? -bl : b.y * H;
+  const x1 = b.x + b.w >= 1 - e ? W + bl : (b.x + b.w) * W, y1 = b.y + b.h >= 1 - e ? H + bl : (b.y + b.h) * H;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
 /* ───────────────────────── Book helpers ───────────────────────── */
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -237,7 +222,8 @@ export function resizeBook(book, size, scaleSpacing = true) {
   return {
     ...book,
     size,
-    defaults: { ...book.defaults, margin: s(book.defaults.margin), gap: s(book.defaults.gap) },
+    defaults: { ...book.defaults, margin: s(book.defaults.margin), gap: s(book.defaults.gap),
+      ...(book.defaults.mat ? { mat: { ...book.defaults.mat, side: s(book.defaults.mat.side), bottom: s(book.defaults.mat.bottom) } } : {}) },
     pages: book.pages.map((p) => ({ ...p, margin: s(p.margin), gap: s(p.gap) })),
   };
 }
@@ -252,5 +238,18 @@ export function newBook(name, size) {
     sources: [],
     photos: {},
     pages: [newPage('full-bleed')],
+  };
+}
+
+/** A look's cover (or any of its pages) as a small book, for previews. */
+export function lookPreview(look, size, words = {}) {
+  const k = Math.sqrt((size.w * size.h) / (210 * 297));
+  const w = { title: words.title || look.title, sub: words.sub || look.sub, section: 'January' };
+  const say = (t) => t.replace(/\{(title|sub|section)\}/g, (_, x) => w[x]).replaceAll('{year}', words.year || new Date().getFullYear());
+  const page = (p) => ({ ...newPage(p.layout), ...p, id: uid(), texts: (p.texts || []).map((t) => ({ ...t, id: uid(), text: say(t.text) })) });
+  const inside = Object.entries(look.layouts).sort((a, b) => b[1] - a[1]).map(([id]) => page({ layout: id }));
+  return {
+    size, bleed: 0, photos: {}, pages: [page(look.cover), ...inside.slice(0, 3)],
+    defaults: { margin: look.margin * k, gap: look.gap * k, background: look.background, mat: look.mat ? { ...look.mat, side: look.mat.side * k, bottom: look.mat.bottom * k } : null },
   };
 }

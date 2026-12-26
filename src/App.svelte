@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { api, listenJobs, jobs, BASE } from './lib/api.svelte.js';
   import { sizeLabel } from '../shared/geometry.js';
-  import SizeDialog from './components/SizeDialog.svelte';
+  import LookDialog from './components/LookDialog.svelte';
   import PageView from './components/PageView.svelte';
   import Editor from './routes/Editor.svelte';
 
@@ -24,9 +24,10 @@
     load(); const es = listenJobs(); return () => es.close();
   });
 
-  async function create({ name, size, bleed }) {
-    const b = await api('/api/books', { method: 'POST', body: { name, size } });
-    if (bleed !== 3) await api(`/api/books/${b.id}`, { method: 'PUT', body: { ...b, bleed } });
+  // The look dialog has made the pages already; this saves them as a book. An empty book has no pages yet.
+  async function create({ name, size, bleed, sources, built }) {
+    const b = await api('/api/books', { method: 'POST', body: { name, size, bleed, sources } });
+    if (built) await api(`/api/books/${b.id}`, { method: 'PUT', body: { ...b, pages: built.pages, photos: built.photos, defaults: built.defaults, look: built.look, seed: built.seed } });
     creating = false; location.hash = `#/book/${b.id}`;
   }
   async function del(id) { await api(`/api/books/${id}`, { method: 'DELETE' }); confirmDel = null; load(); }
@@ -36,7 +37,7 @@
   <main class="home">
     <h1 class="display">Folio</h1>
     <p class="serif lead">The Folio app on your Mac isn’t running.</p>
-    <p class="muted">Open Terminal and run <code>cd ~/Developer/photobook && npm start</code>, then reload this page.<br />{#if BASE}If Chrome asks to let this site <b>access devices on your local network</b>, click Allow — that’s how it reaches your Mac. Or just use <a href="http://localhost:4848">localhost:4848</a>.<br />{/if}Your photos and books stay on your computer; this page only draws the editor.</p>
+    <p class="muted">Open Terminal and run <code>~/Developer/photobook/folio</code>, then reload this page.<br />{#if BASE}If Chrome asks to let this site <b>access devices on your local network</b>, click Allow — that’s how it reaches your Mac. Or just use <a href="http://localhost:4848">localhost:4848</a>.<br />{/if}Your photos and books stay on your computer; this page only draws the editor.</p>
     <button class="btn" onclick={load}><i class="ph ph-arrow-clockwise"></i> Try again</button>
   </main>
 {:else if bookId}
@@ -44,7 +45,7 @@
 {:else}
   <main class="home">
     <header class="row">
-      <div class="grow"><div class="kicker">Photo book maker</div><h1 class="display">Folio</h1></div>
+      <div class="grow"><h1 class="display">Folio</h1></div>
       <button class="btn" onclick={() => (creating = true)}><i class="ph ph-plus"></i> New book</button>
     </header>
     <p class="muted small">Books are saved in <code>{health?.booksDir}</code>{health && !health.driveKey ? ' · No Google API key in .env.local' : ''}</p>
@@ -52,9 +53,7 @@
       {#each books as b (b.id)}
         <div class="card">
           <a class="cover" href="#/book/{b.id}">
-            <div class="mini" style:aspect-ratio="{b.size.w}/{b.size.h}" style:background={b.background}>
-              {#if b.cover}<img src={(BASE) + (b.cover.type === 'drive' ? `/api/thumb?type=drive&id=${b.cover.driveId}&s=480` : `/api/thumb?path=${encodeURIComponent(b.cover.path)}&s=480`)} alt="" />{/if}
-            </div>
+            <PageView book={{ ...b, bleed: 0 }} page={b.cover} scale={160 / Math.max(b.size.w, b.size.h)} thumb={480} />
           </a>
           <div class="row"><div class="grow"><b>{b.name}</b><div class="small muted">{sizeLabel(b.size)} · {b.pages} pages</div></div>
             {#if confirmDel === b.id}<button class="btn sm" onclick={() => del(b.id)}>Delete</button><button class="btn sm ghost" onclick={() => (confirmDel = null)}>Keep</button>
@@ -67,11 +66,11 @@
   </main>
 {/if}
 
-{#if creating}<SizeDialog title="New book" name="" size={null} oncancel={() => (creating = false)} onclose={() => (creating = false)} onsave={create} />{/if}
+{#if creating}<LookDialog fresh {health} oncreate={create} onclose={() => (creating = false)} />{/if}
 
-{#if jobs.list.length}
+{#if jobs.list.some((j) => !j.quiet)}
   <aside class="jobs">
-    {#each jobs.list as j (j.id)}
+    {#each jobs.list.filter((j) => !j.quiet) as j (j.id)}
       <div class="job">
         <div class="row small"><b class="grow">{j.title}</b>{#if j.total}<span class="muted">{j.done}/{j.total}</span>{/if}
           {#if j.status === 'error'}<button class="icon" onclick={() => (jobs.list = jobs.list.filter((x) => x.id !== j.id))}><i class="ph ph-x"></i></button>{/if}</div>
@@ -89,8 +88,6 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 28px; margin-top: 12px; }
   .card { display: grid; gap: 10px; align-content: start; }
   .cover { display: grid; place-items: center; background: var(--desk); aspect-ratio: 1; padding: 22px; }
-  .mini { height: 100%; max-width: 100%; box-shadow: 0 8px 24px #0002; overflow: hidden; }
-  .mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .new { aspect-ratio: 1; border: 1px dashed var(--rule); background: none; place-items: center; place-content: center; cursor: pointer; color: var(--muted); font-size: 13px; }
   .new i { font-size: 28px; }
   .new:hover { border-color: var(--ink); color: var(--ink); }

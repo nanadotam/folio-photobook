@@ -23,7 +23,8 @@ export function listenJobs() {
   es.onmessage = (e) => {
     const j = JSON.parse(e.data);
     const i = jobs.list.findIndex((x) => x.id === j.id);
-    if (i >= 0) jobs.list[i] = j; else jobs.list.push(j);
+    // Work that finished before this page opened is replayed on connect; keep it for waitJob, but don't show it.
+    if (i >= 0) jobs.list[i] = { ...j, quiet: jobs.list[i].quiet }; else jobs.list.push({ ...j, quiet: j.status !== 'running' });
     if (j.status === 'done') setTimeout(() => (jobs.list = jobs.list.filter((x) => x.id !== j.id)), 4000);
   };
   return es;

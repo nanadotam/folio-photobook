@@ -2,15 +2,17 @@
   import { onMount } from 'svelte';
   import { api, thumbUrl, aspectOf, waitJob, jobs, BASE } from '../lib/api.svelte.js';
   import { LAYOUTS, layoutById, slotCount, pageFrames, pageStyle, newPage, setLayout, emptySlot, resizeBook, sizeLabel,
-           effectiveDpi, clampFocus, uid } from '../../shared/geometry.js';
+           effectiveDpi, clampFocus, uid, turnedAspect, newText, FONTS, EXTRA_PAGES } from '../../shared/geometry.js';
   import PageView from '../components/PageView.svelte';
   import SizeDialog from '../components/SizeDialog.svelte';
+  import LookDialog from '../components/LookDialog.svelte';
 
   let { id, health } = $props();
 
   let book = $state(null);
   let pi = $state(0);            // current page
   let sel = $state(-1);          // selected slot on current page
+  let selT = $state(-1);         // selected words on current page
   let saved = $state('saved');
   let lists = $state({});        // sourceId → { photos, loading, error }
   let active = $state('all');
@@ -57,18 +59,18 @@
   }
   function undo() { if (!past.length) return; future.push(snap()); book = JSON.parse(past.pop()); fix(); save(); }
   function redo() { if (!future.length) return; past.push(snap()); book = JSON.parse(future.pop()); fix(); save(); }
-  const fix = () => { pi = Math.min(pi, book.pages.length - 1); sel = -1; };
+  const fix = () => { pi = Math.min(pi, book.pages.length - 1); sel = selT = -1; };
 
   function key(e) {
     if (e.target.matches('input, select, textarea')) return;
     const mod = e.metaKey || e.ctrlKey;
     if (mod && e.key === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
-    else if ((e.key === 'Backspace' || e.key === 'Delete') && sel >= 0) removePhoto();
+    else if ((e.key === 'Backspace' || e.key === 'Delete') && (sel >= 0 || selT >= 0)) { e.preventDefault(); selT >= 0 ? removeText() : removePhoto(); }
     else if (e.key === 'ArrowRight' && !mod) go(pi + 1);
     else if (e.key === 'ArrowLeft' && !mod) go(pi - 1);
-    else if (e.key === 'Escape') { sel = -1; dialog = null; }
+    else if (e.key === 'Escape') { sel = selT = -1; dialog = null; }
   }
-  const go = (i) => { pi = Math.max(0, Math.min(book.pages.length - 1, i)); sel = -1; };
+  const go = (i) => { pi = Math.max(0, Math.min(book.pages.length - 1, i)); sel = selT = -1; };
 
   /* ── photo library ── */
   async function loadSource(s) {
@@ -175,15 +177,19 @@
   const slot = $derived(sel >= 0 ? page?.slots[sel] : null);
   const photo = $derived(slot?.photo ? book.photos[slot.photo] : null);
   const frame = $derived(sel >= 0 && page ? pageFrames(book, page)[sel] : null);
-  const dpi = $derived(photo?.px && frame ? effectiveDpi(frame, photo.aspect, slot, photo.aspect >= 1 === photo.px.w >= photo.px.h ? photo.px.w : photo.px.h) : null);
+  const dpi = $derived.by(() => {
+    if (!photo?.px || !frame) return null;
+    const a = turnedAspect(photo.aspect, slot), long = Math.max(photo.px.w, photo.px.h), short = Math.min(photo.px.w, photo.px.h);
+    return effectiveDpi(frame, a, slot, a >= 1 ? long : short);
+  });
 
   function pan(i, dx, dy, phase) {
-    const s = page.slots[i], p = book.photos[s.photo], f = pageFrames(book, page)[i];
+    const s = page.slots[i], a = turnedAspect(book.photos[s.photo].aspect, s), f = pageFrames(book, page)[i];
     if (phase === 'start') { past.push(snap()); future = []; return; }
     if (phase === true) { save(); return; }
     if (s.fit === 'fit') return;
-    const big = Math.max(f.w / p.aspect, f.h) * (s.zoom || 1); // drawn height
-    const c = clampFocus(f, p.aspect, { ...s, x: s.x - dx / (big * p.aspect), y: s.y - dy / big });
+    const big = Math.max(f.w / a, f.h) * (s.zoom || 1); // drawn height
+    const c = clampFocus(f, a, { ...s, x: s.x - dx / (big * a), y: s.y - dy / big });
     s.x = c.x; s.y = c.y;
   }
   function zoom(i, d) {
@@ -195,8 +201,40 @@
   function removePhoto() { change(() => (page.slots[sel] = emptySlot())); }
   const setSlot = (patch) => change(() => Object.assign(page.slots[sel], patch));
 
+  const turn = () => setSlot({ turn: ((slot.turn || 0) + 1) % 4, x: 0.5, y: 0.5 });
+
+  /* ── words ── */
+  const words = $derived(selT >= 0 ? page?.texts?.[selT] : null);
+  function addText() {
+    const dark = parseInt(pageStyle(book, page).background.slice(1, 3), 16) < 110;
+    change(() => (page.texts = [...(page.texts || []), newText({ color: dark ? '#ffffff' : '#1b1e1c' })]));
+    sel = -1; selT = page.texts.length - 1;
+  }
+  function removeText() { change(() => page.texts.splice(selT, 1)); selT = -1; }
+  const setText = (patch) => change(() => Object.assign(page.texts[selT], patch));
+  function moveText(i, dx, dy, first) {
+    if (first) { past.push(snap()); future = []; }
+    const t = page.texts[i];
+    t.x = Math.min(1, Math.max(0, t.x + dx)); t.y = Math.min(1, Math.max(0, t.y + dy));
+    save();
+  }
+  const mark = () => { past.push(snap()); future = []; };
+
+  /* ── looks ── */
+  const everyPhoto = $derived([...new Map((book?.sources || []).flatMap((s) => lists[s.id]?.photos || []).map((p) => [p.id, p])).values()]);
+  const usedPhotos = $derived(everyPhoto.filter((p) => usage[p.id]));
+  function applyLook(r) {
+    change(() => { book.pages = r.pages; book.defaults = r.defaults; book.photos = r.photos; book.look = r.look; book.seed = r.seed; });
+    dialog = null; go(0);
+  }
+
   /* ── pages ── */
   function addPage(layoutId) { change(() => book.pages.splice(pi + 1, 0, newPage(layoutId))); dialog = null; go(pi + 1); }
+  function addExtra(x) {
+    const say = (t) => t.replaceAll('{name}', 'I am');
+    change(() => book.pages.splice(pi + 1, 0, { ...newPage(x.page.layout), ...structuredClone(x.page), id: uid(), texts: x.page.texts.map((t) => ({ ...t, id: uid(), text: say(t.text) })) }));
+    dialog = null; go(pi + 1);
+  }
   function dupPage() { change(() => book.pages.splice(pi + 1, 0, { ...structuredClone($state.snapshot(page)), id: uid() })); go(pi + 1); }
   function delPage() { if (book.pages.length < 2) return; change(() => book.pages.splice(pi, 1)); go(Math.min(pi, book.pages.length - 1)); }
   function movePage(from, to) { change(() => { const [p] = book.pages.splice(from, 1); book.pages.splice(to, 0, p); }); go(to); }
@@ -258,6 +296,7 @@
     <button class="icon" title="Redo (⇧⌘Z)" onclick={redo}><i class="ph ph-arrow-u-up-right"></i></button>
     <button class="icon" class:on={spreads} title="Show spreads" onclick={() => (spreads = !spreads)}><i class="ph ph-book-open"></i></button>
     <span class="small muted save">{saved === 'saving' ? 'Saving…' : saved === 'error' ? 'Not saved' : 'Saved'}</span>
+    <button class="btn ghost" onclick={() => (dialog = 'look')}><i class="ph ph-magic-wand"></i> Looks</button>
     <button class="btn" onclick={openExport}><i class="ph ph-file-pdf"></i> Export PDF</button>
   </header>
 
@@ -314,13 +353,14 @@
   </aside>
 
   <!-- canvas -->
-  <section class="desk" bind:this={desk} onclick={() => (sel = -1)} role="presentation">
+  <section class="desk" bind:this={desk} onclick={() => (sel = selT = -1)} role="presentation">
     <div class="spread">
       {#if spreads && spread.length === 1 && spread[0] === 0}<div style:width="{book.size.w * scale}px"></div>{/if}
       {#each spread as idx (book.pages[idx].id)}
         <div class="pagewrap" class:cur={idx === pi} onclick={(e) => { if (idx !== pi) { e.stopPropagation(); go(idx); } }} role="presentation">
           <PageView {book} page={book.pages[idx]} {scale} interactive={idx === pi} selected={idx === pi ? sel : -1}
-            onselect={(i) => { if (idx !== pi) go(idx); sel = i; }}
+            selectedText={idx === pi ? selT : -1} onselecttext={(i) => { sel = -1; selT = i; }} onmovetext={moveText}
+            onselect={(i) => { if (idx !== pi) go(idx); sel = i; selT = -1; }}
             ondropphoto={(i, p) => { pi = idx; place(i, p, idx); }}
             onpan={pan} onzoom={zoom} onswap={swap} />
           <div class="pnum small muted">{idx + 1}</div>
@@ -342,12 +382,32 @@
         <label class="field"><span>{slot.fit === 'fit' ? 'Size' : 'Zoom'}</span>
           <input type="range" min={slot.fit === 'fit' ? 0.2 : 1} max={slot.fit === 'fit' ? 1 : 5} step="0.01" value={slot.zoom || 1}
             onpointerdown={() => { past.push(snap()); future = []; }} oninput={(e) => { slot.zoom = +e.target.value; save(); }} /></label>
-        <button class="btn sm ghost" onclick={() => setSlot({ zoom: 1, x: 0.5, y: 0.5 })}><i class="ph ph-arrows-in"></i> Reset crop</button>
+        <div class="row"><button class="btn sm ghost" onclick={turn}><i class="ph ph-arrow-clockwise"></i> Turn</button>
+          <button class="btn sm ghost" onclick={() => setSlot({ zoom: 1, x: 0.5, y: 0.5 })}><i class="ph ph-arrows-in"></i> Reset crop</button></div>
         <p class="small muted">Drag the photo to move it · scroll to zoom · drag it onto another frame to swap.</p>
+      </section>
+    {/if}
+    {#if words}
+      <section>
+        <div class="row"><b class="grow">Words</b><button class="icon" title="Remove words (Delete)" onclick={removeText}><i class="ph ph-trash"></i></button></div>
+        <textarea rows="4" value={words.text} onfocus={mark} oninput={(e) => { words.text = e.target.value; save(); }}></textarea>
+        <select value={words.font} onchange={(e) => setText({ font: e.target.value })} style:font-family="'{words.font}'">
+          {#each FONTS as f}<option value={f.name}>{f.name}</option>{/each}</select>
+        <label class="field"><span>Size</span><input type="range" min="0.008" max="0.35" step="0.001" value={words.size} onpointerdown={mark} oninput={(e) => { words.size = +e.target.value; save(); }} /></label>
+        <label class="field"><span>Line spacing</span><input type="range" min="0.8" max="2.5" step="0.05" value={words.lh ?? 1.2} onpointerdown={mark} oninput={(e) => { words.lh = +e.target.value; save(); }} /></label>
+        <label class="field"><span>Tilt · {words.rot || 0}°</span><input type="range" min="-90" max="90" step="1" value={words.rot || 0} onpointerdown={mark} oninput={(e) => { words.rot = +e.target.value; save(); }} /></label>
+        <div class="row">
+          <div class="seg">{#each ['left', 'center', 'right'] as a}<button class:on={(words.align || 'center') === a} title="Align {a}" onclick={() => setText({ align: a })}><i class="ph ph-text-align-{a}"></i></button>{/each}</div>
+          <span class="grow"></span>
+          <label class="sw" style:background={words.color} title="Colour"><input type="color" class="hid" value={words.color} onchange={(e) => setText({ color: e.target.value })} /></label>
+        </div>
+        <div class="row small"><label class="row grow"><input type="checkbox" checked={!!words.bg} onchange={(e) => setText({ bg: e.target.checked ? '#f3f1ec' : null })} /> Paper strip behind</label>
+          {#if words.bg}<label class="sw" style:background={words.bg} title="Strip colour"><input type="color" class="hid" value={words.bg} onchange={(e) => setText({ bg: e.target.value })} /></label>{/if}</div>
       </section>
     {/if}
     <section>
       <div class="row"><span class="kicker grow">Page {pi + 1}</span>
+        <button class="btn sm ghost" onclick={addText}><i class="ph ph-text-t"></i> Add words</button>
         <button class="icon" title="Duplicate page" onclick={dupPage}><i class="ph ph-copy"></i></button>
         <button class="icon" title="Delete page" onclick={delPage} disabled={book.pages.length < 2}><i class="ph ph-trash"></i></button></div>
       <span class="small muted">Layout</span>
@@ -415,7 +475,9 @@
 
 {#if err}<div class="toast" role="alert">{err}<button class="icon" onclick={() => (err = '')}><i class="ph ph-x"></i></button></div>{/if}
 
-{#if dialog === 'size'}
+{#if dialog === 'look'}
+  <LookDialog size={book.size} bleed={book.bleed} look={book.look} seed={book.seed} name={book.name} photos={everyPhoto} used={usedPhotos} onbuilt={applyLook} onclose={() => (dialog = null)} />
+{:else if dialog === 'size'}
   <SizeDialog size={book.size} bleed={book.bleed} showScale onsave={resize} onclose={() => (dialog = null)} />
 {:else if dialog === 'drive'}
   <div class="modal-bg" onclick={() => (dialog = null)} role="presentation">
@@ -433,6 +495,10 @@
       <h2 class="display" style="font-size:22px">{dialog === 'pages' ? `Make pages from ${picked.length} photos` : 'Add a page'}</h2>
       <p class="small muted">{dialog === 'pages' ? 'Pick a layout. Photos go in order, as many pages as needed, after this page.' : 'Pick a layout for the new page.'}</p>
       <div class="layouts big">
+        {#if dialog === 'addpage'}{#each EXTRA_PAGES as x (x.id)}
+          <button class="lay" title={x.name} onclick={() => addExtra(x)}>
+            <div class="noint"><PageView {book} page={{ ...newPage(x.page.layout), ...x.page, texts: x.page.texts.map((t, i) => ({ ...t, id: i })) }} scale={90 / book.size.h} /></div><span class="small">{x.name}</span>
+          </button>{/each}{/if}
         {#each LAYOUTS.filter((l) => dialog === 'addpage' || slotCount(l) > 0) as l (l.id)}
           <button class="lay" title={l.name} onclick={() => (dialog === 'pages' ? pagesFromPicked(l.id) : addPage(l.id))}>
             <svg viewBox="0 0 {book.size.w} {book.size.h}" style:aspect-ratio="{book.size.w}/{book.size.h}">
@@ -540,6 +606,7 @@
   .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
   .sw { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #0003; cursor: pointer; padding: 0; position: relative; display: grid; place-items: center; }
   .sw.on { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .hid { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
   .sw.custom { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); color: #fff; font-size: 12px; }
   .sw.custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
   .dpi { color: var(--teal); } .dpi.ok { color: var(--amber); } .dpi.low { color: #9c2b1f; }

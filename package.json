@@ -3,17 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node server/index.js --dev",
+    "dev": "vite",
     "build": "vite build",
-    "start": "vite build && node server/index.js",
-    "test": "node --test shared/geometry.test.js"
-  },
-  "dependencies": {
-    "@phosphor-icons/web": "^2.1.2",
-    "pdf-lib": "^1.17.1",
-    "sharp": "^0.35.5"
+    "start": "./folio",
+    "test": "node --test shared/geometry.test.js && cargo test"
   },
   "devDependencies": {
+    "@phosphor-icons/web": "^2.1.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "playwright": "^1.64.0",
     "svelte": "^5.57.2",

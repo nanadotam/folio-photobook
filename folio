@@ -1,0 +1,13 @@
+#!/bin/zsh
+# Start Folio and open it in the browser. Builds itself the first time, and again when the code changes.
+set -e
+cd "${0:A:h}"
+bin=target/release/folio
+if [[ ! -x $bin || -n "$(find src shared rust fonts index.html Cargo.toml -newer $bin -type f ! -name parity.json -print -quit)" ]]; then
+  echo "Building Folio…"
+  [[ -d node_modules ]] || npm install --no-audit --no-fund
+  npx vite build --logLevel warn
+  cargo build --release
+  touch $bin
+fi
+exec $bin --open

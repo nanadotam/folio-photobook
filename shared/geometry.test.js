@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LAYOUTS, newBook, makeSize, newPage, pageFrames, photoRect, visiblePart, effectiveDpi, resizeBook, setLayout, slotCount } from './geometry.js';
@@ -55,4 +56,19 @@ test('resize scales spacing; layout switch keeps photos', () => {
   const p = setLayout({ ...newPage('grid-2x2', ['a', 'b', 'c']) }, 'two-cols');
   assert.deepEqual(p.slots.map((s) => s.photo), ['a', 'b']);
   assert.deepEqual(p.overflow, ['c']);
+});
+
+test('writes parity.json so `cargo test` can check the Rust port gives the same numbers', () => {
+  const out = [];
+  let k = 0;
+  for (const mat of [null, { color: '#ffffff', side: 3, bottom: 11 }]) for (const orient of ['portrait', 'landscape']) for (const l of LAYOUTS) {
+    const b = { ...book, size: makeSize('a4', orient), defaults: { ...book.defaults, mat } };
+    const page = newPage(l.id);
+    page.slots.forEach((s) => { k++; Object.assign(s, { fit: k % 5 ? 'fill' : 'fit', zoom: 1 + (k % 3) * 0.4, x: (k % 7) / 7, y: (k % 4) / 4 }); });
+    const aspect = [1.5, 0.75, 1.78, 0.5625][k % 4];
+    const frames = pageFrames(b, page);
+    out.push({ size: b.size, bleed: b.bleed, defaults: b.defaults, page, aspect, frames, photos: frames.map((f, i) => photoRect(f, aspect, page.slots[i])) });
+  }
+  const round = (key, v) => (typeof v === 'number' ? +v.toFixed(10) : key === 'id' ? undefined : v);
+  fs.writeFileSync(new URL('./parity.json', import.meta.url), JSON.stringify(out, round));
 });
