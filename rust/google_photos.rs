@@ -127,7 +127,7 @@ pub async fn collect(t: Ticket, job: Job) -> Result<Value> {
         let (job, out, token) = (job.clone(), dir.join(&f), s.token.clone());
         async move {
             let mut r = Ok(());
-            for wait in [0, 2, 6] {
+            for wait in [0, 2, 6, 15, 30, 60, 90, 120] {
                 tokio::time::sleep(Duration::from_secs(wait)).await;
                 r = save(&i, &out, &token).await;
                 if r.is_ok() { break; }
