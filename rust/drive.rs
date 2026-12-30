@@ -9,7 +9,7 @@ use tokio::io::AsyncWriteExt;
 
 const API: &str = "https://www.googleapis.com/drive/v3";
 static HTTP: LazyLock<reqwest::Client> = LazyLock::new(|| {
-    reqwest::Client::builder().connect_timeout(Duration::from_secs(15)).read_timeout(Duration::from_secs(60)).build().unwrap()
+    reqwest::Client::builder().local_address(std::net::IpAddr::from([0u8,0,0,0])).connect_timeout(Duration::from_secs(15)).read_timeout(Duration::from_secs(60)).build().unwrap()
 });
 
 pub fn folder_id(input: &str) -> Option<String> {

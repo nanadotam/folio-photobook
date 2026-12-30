@@ -11,7 +11,7 @@ use tokio::{io::AsyncWriteExt, sync::oneshot};
 const API: &str = "https://photospicker.googleapis.com/v1";
 const SCOPE: &str = "https://www.googleapis.com/auth/photospicker.mediaitems.readonly";
 static HTTP: LazyLock<reqwest::Client> = LazyLock::new(|| {
-    reqwest::Client::builder().connect_timeout(Duration::from_secs(15)).read_timeout(Duration::from_secs(60)).build().unwrap()
+    reqwest::Client::builder().local_address(std::net::IpAddr::from([0u8,0,0,0])).connect_timeout(Duration::from_secs(15)).read_timeout(Duration::from_secs(60)).build().unwrap()
 });
 
 struct Session { token: String, id: String, every: Duration, until: Instant }
