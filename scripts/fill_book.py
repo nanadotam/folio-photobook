@@ -14,7 +14,7 @@ def call(path, body=None, method=None):
     return json.load(urllib.request.urlopen(req, timeout=600))
 
 photos, seen = [], set()
-for d in sorted(glob.glob(os.path.expanduser("~/Pictures/Folio/Google Photos 2026-12-30 *"))):
+for d in sorted(glob.glob(os.path.expanduser("~/Pictures/Folio/Google Photos 2026-12-3* *"))):
     for p in call("/api/local/list?path=" + urllib.parse.quote(d))["photos"]:
         key = (p["name"].lower(), p["bytes"])
         if key in seen: continue
